@@ -50,6 +50,14 @@ struct ListLagu {
     adrLagu first;
 };
 
+// 2. PRIMITIF LIST PARENT (Anggota 1: Poin a, d, g, j)
+void createListPlaylist(ListPlaylist &LP);
+adrPlaylist alokasiPlaylist(InfoPlaylist data);
+adrPlaylist findPlaylist(ListPlaylist LP, string kodePlaylist);
+void insertLastPlaylist(ListPlaylist &LP, InfoPlaylist data);
+void deletePlaylist(ListPlaylist &LP, string kodePlaylist);
+void showAllPlaylist(ListPlaylist LP);
+
 // 3. PRIMITIF LIST CHILD (Anggota 2: Poin b, e, h, k)
 void createListLagu(ListLagu &LL);
 adrLagu alokasiLagu(InfoLagu data);
@@ -58,14 +66,21 @@ void insertLastLagu(ListLagu &LL, InfoLagu data);
 void deleteLagu(ListPlaylist &LP, ListLagu &LL, string kodeLagu);
 void showAllLagu(ListLagu LL);
 
+// 4. PRIMITIF RELASI MLL (Anggota 1: Poin c, f, i)
+adrRelasi alokasiRelasi(adrLagu C);
+adrRelasi findRelasi(adrPlaylist P, string kodeLagu);
+void insertLastRelasi(ListPlaylist &LP, ListLagu LL, string kodePlaylist, string kodeLagu);
+void deleteRelasi(ListPlaylist &LP, string kodePlaylist, string kodeLagu);
 
-// 4. QUERY & HITUNG RELASI (Anggota 2: Poin m, o, p, q)
+// 5. QUERY & HITUNG RELASI (Poin l, m, o, p, q)
+void showLaguByPlaylist(ListPlaylist LP, string kodePlaylist);
 void showAllPlaylistWithLagu(ListPlaylist LP);
 void showPlaylistByLagu(ListPlaylist LP, ListLagu LL, string kodeLagu);
 void countLaguPerPlaylist(ListPlaylist LP);
 int countPlaylistByLagu(ListPlaylist LP, ListLagu LL, string kodeLagu);
 
-// 5. BARU (Progress 3 - Anggota 2: Poin r, s)
+// 6. BARU (Progress 3: Poin n, r, s)
+void showAllLaguWithPlaylist(ListPlaylist LP, ListLagu LL); // Poin n (10 poin)
 int countChildTanpaRelasi(ListPlaylist LP, ListLagu LL);     // Poin r (5 poin)
 void editRelasi(ListPlaylist &LP, ListLagu LL, string kodePlaylist, string kodeLaguLama, string kodeLaguBaru); // Poin s (5 poin)
 

@@ -1,5 +1,103 @@
 #include "mll.h"
 
+// ================= LIST PARENT (ANGGOTA 1) =================
+void createListPlaylist(ListPlaylist &LP) {
+    LP.first = NULL;
+}
+
+adrPlaylist alokasiPlaylist(InfoPlaylist data) {
+    adrPlaylist P = new ElmPlaylist;
+    P->info = data;
+    P->relasi = NULL;
+    P->next = NULL;
+    return P;
+}
+
+// [POIN g] Mencari playlist berdasarkan kodePlaylist
+adrPlaylist findPlaylist(ListPlaylist LP, string kodePlaylist) {
+    adrPlaylist P = LP.first;
+    while (P != NULL) {
+        if (P->info.kodePlaylist == kodePlaylist) {
+            return P;
+        }
+        P = P->next;
+    }
+    return NULL;
+}
+
+// [POIN a] Menambahkan playlist baru ke akhir ListPlaylist
+void insertLastPlaylist(ListPlaylist &LP, InfoPlaylist data) {
+    if (findPlaylist(LP, data.kodePlaylist) != NULL) {
+        cout << "Gagal: Kode playlist " << data.kodePlaylist << " sudah digunakan!" << endl;
+        return;
+    }
+    adrPlaylist P = alokasiPlaylist(data);
+    if (LP.first == NULL) {
+        LP.first = P;
+    } else {
+        adrPlaylist Q = LP.first;
+        while (Q->next != NULL) {
+            Q = Q->next;
+        }
+        Q->next = P;
+    }
+    cout << "Berhasil menambahkan playlist: " << data.namaPlaylist
+         << " (" << data.kodePlaylist << ")" << endl;
+}
+
+// [POIN d] Menghapus playlist beserta seluruh relasinya tanpa menghapus lagu
+void deletePlaylist(ListPlaylist &LP, string kodePlaylist) {
+    if (LP.first == NULL) {
+        cout << "List Playlist kosong. Tidak ada playlist yang sesuai." << endl;
+        return;
+    }
+    adrPlaylist P = LP.first;
+    adrPlaylist prev = NULL;
+    while (P != NULL && P->info.kodePlaylist != kodePlaylist) {
+        prev = P;
+        P = P->next;
+    }
+    if (P == NULL) {
+        cout << "Tidak ada playlist yang sesuai dengan kode \"" << kodePlaylist << "\"." << endl;
+        return;
+    }
+
+    // Hapus seluruh elemen relasi milik playlist tersebut
+    adrRelasi R = P->relasi;
+    while (R != NULL) {
+        adrRelasi tempR = R;
+        R = R->next;
+        delete tempR;
+    }
+    P->relasi = NULL;
+
+    if (prev == NULL) {
+        LP.first = P->next;
+    } else {
+        prev->next = P->next;
+    }
+    delete P;
+    cout << "Playlist \"" << kodePlaylist << "\" berhasil dihapus." << endl;
+}
+
+// [POIN j] Menampilkan seluruh data playlist
+void showAllPlaylist(ListPlaylist LP) {
+    if (LP.first == NULL) {
+        cout << "List Playlist masih kosong." << endl;
+        return;
+    }
+    cout << "\n=== DAFTAR PLAYLIST ===" << endl;
+    adrPlaylist P = LP.first;
+    while (P != NULL) {
+        cout << "Kode    : " << P->info.kodePlaylist << endl;
+        cout << "Nama    : " << P->info.namaPlaylist << endl;
+        cout << "Pembuat : " << P->info.pembuat << endl;
+        cout << "Tahun   : " << P->info.tahunDibuat << endl;
+        cout << "------------------------" << endl;
+        P = P->next;
+    }
+}
+
 // ================= LIST CHILD (ANGGOTA 2) =================
 void createListLagu(ListLagu &LL) {
     LL.first = NULL;
@@ -112,6 +210,111 @@ void showAllLagu(ListLagu LL) {
     }
 }
 
+// ================= RELASI MLL (ANGGOTA 1) =================
+adrRelasi alokasiRelasi(adrLagu C) {
+    adrRelasi R = new ElmRelasi;
+    R->lagu = C;
+    R->next = NULL;
+    return R;
+}
+
+// [POIN i] Mencari relasi lagu tertentu pada list relasi milik playlist P
+adrRelasi findRelasi(adrPlaylist P, string kodeLagu) {
+    if (P == NULL) return NULL;
+    adrRelasi R = P->relasi;
+    while (R != NULL) {
+        if (R->lagu != NULL && R->lagu->info.kodeLagu == kodeLagu) {
+            return R;
+        }
+        R = R->next;
+    }
+    return NULL;
+}
+
+// [POIN c] Menghubungkan playlist dan lagu berdasarkan kode
+void insertLastRelasi(ListPlaylist &LP, ListLagu LL, string kodePlaylist, string kodeLagu) {
+    adrPlaylist P = findPlaylist(LP, kodePlaylist);
+    adrLagu C = findLagu(LL, kodeLagu);
+
+    if (P == NULL && C == NULL) {
+        cout << "Gagal: Tidak ada playlist (\"" << kodePlaylist
+             << "\") dan tidak ada lagu (\"" << kodeLagu << "\") yang sesuai." << endl;
+        return;
+    }
+    if (P == NULL) {
+        cout << "Gagal: Tidak ada playlist yang sesuai dengan kode \"" << kodePlaylist << "\"." << endl;
+        return;
+    }
+    if (C == NULL) {
+        cout << "Gagal: Tidak ada lagu yang sesuai dengan kode \"" << kodeLagu << "\"." << endl;
+        return;
+    }
+    if (findRelasi(P, kodeLagu) != NULL) {
+        cout << "Gagal: Lagu \"" << kodeLagu << "\" sudah ada di playlist \"" << kodePlaylist << "\"." << endl;
+        return;
+    }
+
+    adrRelasi R = alokasiRelasi(C);
+    if (P->relasi == NULL) {
+        P->relasi = R;
+    } else {
+        adrRelasi Q = P->relasi;
+        while (Q->next != NULL) {
+            Q = Q->next;
+        }
+        Q->next = R;
+    }
+    cout << "Relasi " << kodePlaylist << " -> " << kodeLagu << " berhasil ditambahkan." << endl;
+}
+
+// [POIN f] Menghapus relasi antara playlist dan lagu tertentu saja
+void deleteRelasi(ListPlaylist &LP, string kodePlaylist, string kodeLagu) {
+    adrPlaylist P = findPlaylist(LP, kodePlaylist);
+    if (P == NULL) {
+        cout << "Gagal: Tidak ada playlist yang sesuai dengan kode \"" << kodePlaylist << "\"." << endl;
+        return;
+    }
+    adrRelasi R = P->relasi;
+    adrRelasi prevR = NULL;
+    while (R != NULL && R->lagu->info.kodeLagu != kodeLagu) {
+        prevR = R;
+        R = R->next;
+    }
+    if (R == NULL) {
+        cout << "Gagal: Tidak ada lagu yang sesuai (\"" << kodeLagu
+             << "\") di dalam playlist \"" << kodePlaylist << "\"." << endl;
+        return;
+    }
+    if (prevR == NULL) {
+        P->relasi = R->next;
+    } else {
+        prevR->next = R->next;
+    }
+    delete R;
+    cout << "Relasi " << kodePlaylist << " -> " << kodeLagu << " berhasil dihapus." << endl;
+}
+
+// [POIN l] Show data child dari parent tertentu
+void showLaguByPlaylist(ListPlaylist LP, string kodePlaylist) {
+    adrPlaylist P = findPlaylist(LP, kodePlaylist);
+    if (P == NULL) {
+        cout << "Tidak ada playlist yang sesuai dengan kode \"" << kodePlaylist << "\"." << endl;
+        return;
+    }
+    cout << "\n=== LAGU DI PLAYLIST: " << P->info.namaPlaylist
+         << " (" << kodePlaylist << ") ===" << endl;
+    adrRelasi R = P->relasi;
+    if (R == NULL) {
+        cout << " (Belum ada lagu di playlist ini)" << endl;
+        return;
+    }
+    while (R != NULL) {
+        cout << " [" << R->lagu->info.kodeLagu << "] "
+             << R->lagu->info.judul << " - " << R->lagu->info.artis
+             << " (" << R->lagu->info.durasiDetik << " dtk)" << endl;
+        R = R->next;
+    }
+}
 
 // [POIN m] Show setiap data parent beserta child-nya
 void showAllPlaylistWithLagu(ListPlaylist LP) {
@@ -202,6 +405,39 @@ int countPlaylistByLagu(ListPlaylist LP, ListLagu LL, string kodeLagu) {
     return jumlah;
 }
 
+// ================= PROGRESS 3 (POIN n, r, s) =================
+
+// [POIN n] Show data child beserta parent-nya
+void showAllLaguWithPlaylist(ListPlaylist LP, ListLagu LL) {
+    if (LL.first == NULL) {
+        cout << "List Lagu masih kosong." << endl;
+        return;
+    }
+    cout << "\n=== DAFTAR LAGU BESERTA PLAYLIST YANG MEMUATNYA ===" << endl;
+    adrLagu C = LL.first;
+    while (C != NULL) {
+        cout << "[" << C->info.kodeLagu << "] " << C->info.judul
+             << " - " << C->info.artis << " (" << C->info.genre << ", "
+             << C->info.durasiDetik << " dtk)" << endl;
+
+        adrPlaylist P = LP.first;
+        bool ada = false;
+        cout << "  Dimuat di playlist: ";
+        while (P != NULL) {
+            if (findRelasi(P, C->info.kodeLagu) != NULL) {
+                if (ada) cout << ", ";
+                cout << P->info.namaPlaylist << " (" << P->info.kodePlaylist << ")";
+                ada = true;
+            }
+            P = P->next;
+        }
+        if (!ada) {
+            cout << "(Belum masuk ke playlist mana pun)";
+        }
+        cout << "\n--------------------------------------------------" << endl;
+        C = C->next;
+    }
+}
 
 // [POIN r] Count child tanpa relasi
 int countChildTanpaRelasi(ListPlaylist LP, ListLagu LL) {

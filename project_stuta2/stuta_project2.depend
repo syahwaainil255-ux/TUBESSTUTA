@@ -1,0 +1,22 @@
+# depslib dependency file v1.0
+1797604993 source:c:\users\hp\onedrive\stuta\stuta_project2\main.cpp
+	"mll.h"
+
+1797604994 c:\users\hp\onedrive\stuta\stuta_project2\mll.h
+	<iostream>
+	<string>
+
+1797604993 source:c:\users\hp\onedrive\stuta\stuta_project2\mll.cpp
+	"mll.h"
+
+1797608712 source:c:\users\hp\onedrive\project stuta\stuta_project2\main.cpp
+	"mll.h"
+	<sstream>
+
+1797605863 c:\users\hp\onedrive\project stuta\stuta_project2\mll.h
+	<iostream>
+	<string>
+
+1797608712 source:c:\users\hp\onedrive\project stuta\stuta_project2\mll.cpp
+	"mll.h"
+
